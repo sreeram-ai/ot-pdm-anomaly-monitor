@@ -1,27 +1,30 @@
-# OT Predictive Maintenance & Cyber-Physical Anomaly Monitor
+# OT PdM & Cyber-Physical Anomaly Monitor
 
-End-to-end **Condition-Based Maintenance (CBM)**, **Reliability Engineering (AMFE/MTBF/MTTR)**, and **OT Security Anomaly Detection** system built for a **High-Pressure Cooling & Hydraulic Pump Skid**.
+Hybrid Predictive Maintenance (PdM) and Operational Technology (OT) anomaly detection system for a high-pressure industrial pump skid, combining unsupervised machine learning with deterministic PLC/SCADA physics rules.
 
-## Baseline Reliability Benchmarks (SCADA Historian Analysis)
-Extracted from 220,320 1-minute SCADA observations across 7 documented failure episodes:
+## Live Interactive Dashboard
+- **Streamlit Cloud App:** `https://your-app-url.streamlit.app`
+- **Capabilities:** Real-time SCADA telemetry playback, Isolation Forest anomaly scoring, FMEA (`FM-01`–`FM-08`) fault diagnosis, and OT cyber vs. mechanical alert triage.
 
-| Reliability KPI | Baseline Value | Engineering Notes |
-| :--- | :--- | :--- |
-| **MTBF** (Mean Time Between Failures) | **374.68 hours** | ~15.6 days average continuous operation between outages |
-| **MTTR** (Mean Time To Repair) | **34.49 hours** | Skewed by severe mechanical seizures (51.85 h & 139.85 h) |
-| **Inherent Availability ($A_i$)** | **91.57%** | $A_i = \text{MTBF} / (\text{MTBF} + \text{MTTR})$ |
+## Hybrid ML & OT Physics Architecture
+1. **Multivariate Anomaly Detection (`src/detector.py`):** Scikit-Learn `IsolationForest` trained on healthy `NORMAL` windows across 7 SCADA channels plus engineered current-to-pressure ratio, thermal delta, and rolling vibration volatility.
+2. **Deterministic OT Security Rules (`src/ot_security_rules.py`):**
+   - **PID-Masked Drag (`FM-01` / `FM-04`):** Flags rising motor current while closed-loop PID holds discharge pressure steady.
+   - **PLC Setpoint Tampering (`FM-06`):** Flags decoupled discharge pressure step-changes unsupported by motor current.
+   - **Sensor Replay / VFD Spoofing (`FM-07`):** Flags zero-variance vibration or flow flatlines during active motor load.
 
-## Mapped SCADA Telemetry Channels
-* `motor_current_a` — Drive motor phase current (A)
-* `temp_bearing_de_c` / `temp_bearing_nde_c` — Drive-end & non-drive-end bearing temperatures (°C)
-* `temp_hydraulic_oil_c` — Cooling/hydraulic oil temperature (°C)
-* `vib_casing_rms_g` — Pump casing vibration RMS (g)
-* `pressure_discharge_bar` — Discharge header pressure (bar)
-* `flow_rate_lpm` — Cooling loop flow rate (L/min)
+## Baseline Reliability KPIs & FMEA Coverage
+| Metric | Baseline | Target | Notes |
+| :--- | :---: | :---: | :--- |
+| **MTBF** | `374.68 h` | `+47%` | Extracted from historical SCADA breakdown intervals |
+| **MTTR** | `34.49 h` | `-65%` | Mean recovery duration across failure episodes |
+| **Availability (Ai)** | `91.57%` | `97.8%` | Inherent availability (`MTBF / (MTBF + MTTR)`) |
+| **OT Cyber Alerts** | `53` | `0` | Flagged across 15,000 operational minutes (`FM-06` / `FM-07`) |
 
-## Repository Structure
-* `src/prepare_data.py` — SCADA cleaning, sensor mapping, and MTBF/MTTR extraction
-* `src/build_fmea.py` — Automated AMFE/FMEA risk register generator (`S × O × D`)
-* `reliability/AMFE_Pump_Skid_FMEA.xlsx` — Mechanical PdM & OT setpoint-tampering FMEA workbook
-* `reliability/kpi_summary.csv` — Timestamped outage log for reliability KPI tracking
-* `data/sample/pump_telemetry_slice.csv` — Lightweight 15,000-row telemetry slice (captures Events #1 & #2)
+Full 8-mode failure register (`FM-01`–`FM-08`) is documented in `reliability/AMFE_Pump_Skid_FMEA.xlsx`.
+
+## Quick Start
+
+    pip install -r requirements.txt
+    python src/detector.py
+    streamlit run app/streamlit_app.py
