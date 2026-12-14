@@ -3,7 +3,7 @@
 Hybrid Predictive Maintenance (PdM) and Operational Technology (OT) anomaly detection system for a high-pressure industrial pump skid, combining unsupervised machine learning with deterministic PLC/SCADA physics rules.
 
 ## Live Interactive Dashboard
-- **Streamlit Cloud App:** `https://your-app-url.streamlit.app`
+- **Streamlit Cloud App:** `https://ot-pdm-anomaly-monitor-5u4aqg7cqydjsjj3d8pzdk.streamlit.app/`
 - **Capabilities:** Real-time SCADA telemetry playback, Isolation Forest anomaly scoring, FMEA (`FM-01`–`FM-08`) fault diagnosis, and OT cyber vs. mechanical alert triage.
 
 ## Hybrid ML & OT Physics Architecture
