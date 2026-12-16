@@ -1,0 +1,20 @@
+{
+  "Static SCADA Limits": {
+    "Precision_%": 16.4,
+    "Recall_%": 5.4,
+    "FAR_100h": 449.2,
+    "Lead_min": 240
+  },
+  "Pure ML (IForest)": {
+    "Precision_%": 92.5,
+    "Recall_%": 99.8,
+    "FAR_100h": 131.6,
+    "Lead_min": 8
+  },
+  "Hybrid (ML + OT)": {
+    "Precision_%": 92.5,
+    "Recall_%": 100.0,
+    "FAR_100h": 131.6,
+    "Lead_min": 8
+  }
+}

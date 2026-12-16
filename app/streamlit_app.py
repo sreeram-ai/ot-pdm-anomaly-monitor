@@ -25,3 +25,23 @@ st.subheader("FMEA Diagnosis Summary & Filtered Alerts")
 st.dataframe(view[view["alert_level"] != "NORMAL"]["fmea_diagnosis"].value_counts().reset_index())
 cols = ["timestamp", "machine_status", "alert_level", "fmea_diagnosis", "anomaly_score"]
 st.dataframe(view[view["alert_level"] != "NORMAL"][cols].tail(50), use_container_width=True)
+import json, os
+st.subheader("Model Validation: Hybrid vs. Static SCADA & Pure ML")
+if os.path.exists("data/sample/model_evaluation.json"):
+    st.dataframe(pd.DataFrame(json.load(open("data/sample/model_evaluation.json"))).T, use_container_width=True)
+st.subheader("Engineering Standards Mapping (ISO 20816-3 & MITRE ICS)")
+stds = [{"Rule": "vib_casing_rms_g", "Standard": "ISO 20816-3 (>15 kW)", "Criterion": "Zone C/D Vibration"},
+        {"Rule": "rule_plc_setpoint_tamper", "Standard": "MITRE ICS T0836", "Criterion": "Modify Parameter"}]
+stds.append({"Rule": "rule_sensor_replay_spoof", "Standard": "MITRE ICS T0856 / IEC 62443", "Criterion": "Spoof Telemetry"})
+st.table(pd.DataFrame(stds))
+st.subheader("GMAO / SAP PM Work-Order Generator")
+alerts = df[df["alert_level"] != "NORMAL"].tail(25)
+idx = st.selectbox("Select Incident for Maintenance Ticket:", alerts.index,
+                   format_func=lambda i: f"[{df.loc[i, 'alert_level']}] {df.loc[i, 'timestamp']} | {df.loc[i, 'fmea_diagnosis']}")
+r = df.loc[idx]
+wo = (f"ORDEN GMAO: WO-P101A-{idx} | EQUIPO: Bomba P-101A\nFECHA: {r['timestamp']} | ALERTA: {r['alert_level']}\n"
+      f"AMFE: {r['fmea_diagnosis']} | SCORE: {r['anomaly_score']:.3f}\n"
+      f"TELEMETRIA: {r['motor_current_a']:.1f} A | {r['vib_casing_rms_g']:.2f} g | {r['pressure_discharge_bar']:.1f} bar\n")
+wo += "PRL / LOTO: Bloqueo electrico Q1-P101A, despresurizacion y EPIs obligatorios."
+st.code(wo, language="text")
+st.download_button("Download GMAO Work Order (.txt)", wo, file_name=f"WO_P101A_{idx}.txt")
